@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lật Thẻ Bài — 30/4–1/5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    /* ── Design Tokens ── */
+    :root {
+      --primary:              #005ea2;
+      --primary-container:    #4ca4ff;
+      --primary-dim:          #003d75;
+      --surface:              #f5f6ff;
+      --surface-container:    #e0e8ff;
+      --surface-container-highest: #cfddff;
+      --surface-container-lowest:  #ffffff;
+      --on-surface:           #1b2e51;
+      --on-surface-variant:   #495b80;
+      --tertiary:             #a03a0f;
+      --secondary:            #fed17e;
+      --secondary-container:  #fff0c2;
+      --on-secondary-container:#634600;
+      --on-primary-fixed:      #ffffff;
+      --outline-variant:       rgba(27,46,81,0.15);
+      --radius-sm:     0.5rem;
+      --radius-md:     1rem;
+      --radius-xl:     3rem;
+      --radius-full:   9999px;
+      --font: 'Plus Jakarta Sans', sans-serif;
+      --ambient-shadow: 0 20px 40px rgba(27,46,81,0.06);
+      --glow-shadow:    0 8px 24px rgba(0,94,162,0.28);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--surface);
+      color: var(--on-surface);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Screen base ── */
+    .screen {
+      display: none;
+      min-height: 100dvh;
+      animation: fadeIn 0.4s ease both;
+    }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* ═══════════════════════════════════════
+       SCREEN 1 — LOGIN
+    ═══════════════════════════════════════ */
+    #screen-login {
+      background:
+        radial-gradient(ellipse at 20% 10%, rgba(76,164,255,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 90%, rgba(0,94,162,0.12) 0%, transparent 60%),
+        var(--surface);
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Floating decorations */
+    .deco {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      animation: floatIdle 4s ease-in-out infinite;
+    }
+    .deco:nth-child(1) { top: 8%;  left: 6%;  animation-delay: 0s;    }
+    .deco:nth-child(2) { top: 12%; right: 8%;  animation-delay: 1s;    }
+    .deco:nth-child(3) { bottom: 20%; left: 4%; animation-delay: 0.5s;  }
+    .deco:nth-child(4) { bottom: 15%; right: 5%;animation-delay: 1.5s;  }
+    .deco:nth-child(5) { top: 35%; left: 3%;  animation-delay: 2s;    }
+    .deco:nth-child(6) { top: 40%; right: 3%; animation-delay: 2.5s;  }
+
+    .login-card {
+      background: var(--surface-container-lowest);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--ambient-shadow);
+      padding: clamp(2rem, 6vw, 3.5rem);
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge-holiday {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--primary), var(--primary-container));
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.3rem 1rem;
+      border-radius: var(--radius-full);
+      margin-bottom: 1.25rem;
+    }
+
+    .login-title {
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+
+    .login-subtitle {
+      font-size: 0.95rem;
+      color: var(--on-surface-variant);
+      margin-bottom: 2rem;
+      line-height: 1.5;
+    }
+
+    .input-group {
+      margin-bottom: 1.25rem;
+      text-align: left;
+    }
+    .input-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin-bottom: 0.5rem;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .phone-input {
+      width: 100%;
+      padding: 0.9rem 1rem 0.9rem 2.8rem;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--surface-container);
+      font-family: var(--font);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      outline: none;
+      transition: box-shadow 0.2s;
+    }
+    .phone-input::placeholder { color: var(--on-surface-variant); font-weight: 400; }
+    .phone-input:focus { box-shadow: 0 0 0 3px rgba(0,94,162,0.25); }
+
+    .input-icon {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.1rem;
+      pointer-events: none;
+    }
+
+    .input-error {
+      font-size: 0.78rem;
+      color: var(--tertiary);
+      margin-top: 0.4rem;
+      min-height: 1.1em;
+      font-weight: 500;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.9rem 2rem;
+      border: none;
+      border-radius: var(--radius-full);
+      font-family: var(--font);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s, box-shadow 0.18s;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+      width: 100%;
+    }
+    .btn:hover { transform: scale(1.04); }
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-container));
+      color: var(--on-primary-fixed);
+      box-shadow: var(--glow-shadow);
+      margin-bottom: 0.75rem;
+    }
+    .btn-primary:hover { box-shadow: 0 12px 30px rgba(0,94,162,0.38); }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-secondary-container);
+      box-shadow: 0 4px 12px rgba(160,58,15,0.12);
+    }
+    .btn-secondary:hover { box-shadow: 0 8px 20px rgba(160,58,15,0.2); }
+
+    .btn-ghost {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 0.85rem;
+      padding: 0.7rem 1.5rem;
+    }
+
+    /* ═══════════════════════════════════════
+       SCREEN 2 — GAME
+    ═══════════════════════════════════════ */
+    #screen-game {
+      background: var(--surface);
+      padding: 0;
+    }
+
+    /* HUD */
+    .hud {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,0.62);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+      padding: 0.75rem clamp(0.75rem, 3vw, 2rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 20px rgba(27,46,81,0.06);
+    }
+
+    .hud-item {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: clamp(0.85rem, 2.5vw, 1rem);
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .hud-icon { font-size: 1.1em; }
+    .hud-val { min-width: 2.5ch; }
+
+    .hud-brand {
+      font-size: clamp(0.65rem, 2vw, 0.8rem);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-container);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--tertiary), #e05c20);
+      border-radius: 3px;
+      transition: width 1s linear;
+      position: relative;
+    }
+    .progress-bar-fill::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: rgba(255,255,255,0.5);
+      border-radius: 3px 3px 0 0;
+    }
+
+    /* Game Board */
+    .game-board-wrap {
+      flex: 1;
+      padding: 0.75rem clamp(0.5rem, 2vw, 1.25rem) 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: clamp(3px, 0.8vw, 6px);
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* Card */
+    .card {
+      aspect-ratio: 1;
+      perspective: 800px;
+      cursor: pointer;
+    }
+
+    .card-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: var(--radius-md);
+    }
+
+    .card.flipped .card-inner,
+    .card.matched .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-md);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-back {
+      background: var(--surface-container-highest);
+      /* Diagonal wave pattern */
+      background-image:
+        repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 8px,
+          rgba(0,94,162,0.08) 8px,
+          rgba(0,94,162,0.08) 16px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          transparent,
+          transparent 8px,
+          rgba(76,164,255,0.12) 8px,
+          rgba(76,164,255,0.12) 16px
+        );
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 2px 8px rgba(27,46,81,0.08);
+      border: 1.5px solid rgba(0,94,162,0.12);
+    }
+
+    .card-back-emblem {
+      font-size: clamp(1rem, 3vw, 1.8rem);
+      opacity: 0.5;
+    }
+
+    .card-front {
+      background: var(--surface-container-lowest);
+      transform: rotateY(180deg);
+      box-shadow: var(--ambient-shadow);
+      font-size: clamp(1.2rem, 3.5vw, 2.2rem);
+      border: 1.5px solid var(--outline-variant);
+    }
+
+    .card.matched .card-inner {
+      animation: matchPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .card.no-match .card-inner {
+      animation: shake 0.4s ease both;
+    }
+    .card.matched .card-front {
+      box-shadow: 0 0 0 3px var(--primary-container), var(--ambient-shadow);
+    }
+
+    .game-controls {
+      width: 100%;
+      max-width: 560px;
+      padding: 0.75rem 0;
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    /* ═══════════════════════════════════════
+       SCREEN 3 — RESULT MODAL
+    ═══════════════════════════════════════ */
+    #screen-result {
+      background: rgba(27,46,81,0.45);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .result-modal {
+      background: var(--surface-container-lowest);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 30px 80px rgba(27,46,81,0.25);
+      padding: clamp(1.5rem, 5vw, 2.5rem);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      animation: slideUp 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-modal::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--primary), var(--primary-container), var(--secondary));
+    }
+
+    .result-icon {
+      font-size: clamp(3.5rem, 12vw, 5rem);
+      display: block;
+      margin-bottom: 0.75rem;
+      animation: floatIdle 3s ease-in-out infinite;
+    }
+
+    .result-title {
+      font-size: clamp(1.5rem, 5vw, 2rem);
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.3rem;
+    }
+    .result-title.win  { color: var(--primary); }
+    .result-title.lose { color: var(--tertiary); }
+
+    .result-subtitle {
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-box {
+      background: var(--surface-container);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 0.5rem;
+    }
+    .stat-value {
+      font-size: clamp(1.2rem, 4vw, 1.6rem);
+      font-weight: 800;
+      color: var(--primary);
+      display: block;
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      margin-top: 0.2rem;
+      display: block;
+    }
+
+    /* Confetti container */
+    #confetti-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      top: -20px;
+      animation: confettiFall linear both;
+    }
+
+    /* ═══════════════════════════════════════
+       SCREEN 4 — LEADERBOARD
+    ═══════════════════════════════════════ */
+    #screen-leaderboard {
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(76,164,255,0.14) 0%, transparent 60%),
+        var(--surface);
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    .lb-card {
+      background: var(--surface-container-lowest);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--ambient-shadow);
+      width: 100%;
+      max-width: 480px;
+      overflow: hidden;
+    }
+
+    .lb-header {
+      padding: 1.5rem 1.5rem 0;
+      text-align: center;
+    }
+    .lb-title {
+      font-size: clamp(1.3rem, 4vw, 1.8rem);
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+
+    .lb-tabs {
+      display: flex;
+      gap: 0;
+      background: var(--surface-container);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      margin-bottom: 0;
+    }
+    .lb-tab {
+      flex: 1;
+      padding: 0.55rem 0.5rem;
+      border: none;
+      background: none;
+      border-radius: calc(var(--radius-md) - 2px);
+      font-family: var(--font);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+    .lb-tab.active {
+      background: var(--surface-container-lowest);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(27,46,81,0.1);
+    }
+
+    .lb-list {
+      padding: 0.75rem;
+      max-height: 50dvh;
+      overflow-y: auto;
+    }
+    .lb-list::-webkit-scrollbar { width: 4px; }
+    .lb-list::-webkit-scrollbar-thumb {
+      background: var(--surface-container-highest);
+      border-radius: 2px;
+    }
+
+    .lb-row {
+      display: grid;
+      grid-template-columns: 2rem 1fr 4rem;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.65rem 0.75rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 4px;
+      transition: background 0.15s;
+    }
+    .lb-row:nth-child(even) { background: var(--surface-container); }
+    .lb-row.current-player {
+      background: rgba(0,94,162,0.1);
+      border: 1.5px solid rgba(0,94,162,0.25);
+    }
+
+    .lb-rank {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--on-surface-variant);
+      text-align: center;
+    }
+    .lb-rank.gold   { color: #c9920a; font-size: 1rem; }
+    .lb-rank.silver { color: #7a7a7a; font-size: 0.95rem; }
+    .lb-rank.bronze { color: #9a5c2a; font-size: 0.92rem; }
+
+    .lb-phone {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .lb-score {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lb-empty {
+      text-align: center;
+      padding: 2rem;
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+    .lb-loading {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--on-surface-variant);
+    }
+
+    .lb-footer {
+      padding: 0.75rem 1.5rem 1.5rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* ═══════════════════════════════════════
+       KEYFRAMES
+    ═══════════════════════════════════════ */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px) scale(0.94); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes floatIdle {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      33%       { transform: translateY(-8px) rotate(3deg); }
+      66%       { transform: translateY(-4px) rotate(-2deg); }
+    }
+    @keyframes matchPop {
+      0%   { transform: rotateY(180deg) scale(1); }
+      40%  { transform: rotateY(180deg) scale(1.14); }
+      70%  { transform: rotateY(180deg) scale(0.95); }
+      100% { transform: rotateY(180deg) scale(1); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: rotateY(180deg) translateX(0); }
+      20%       { transform: rotateY(180deg) translateX(-5px); }
+      40%       { transform: rotateY(180deg) translateX(5px); }
+      60%       { transform: rotateY(180deg) translateX(-4px); }
+      80%       { transform: rotateY(180deg) translateX(4px); }
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+      80%  { opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.5; }
+    }
+
+    /* ═══════════════════════════════════════
+       VIRAL RESULT CARD (viral-generator-builder)
+    ═══════════════════════════════════════ */
+    .result-viral-card {
+      background: linear-gradient(135deg, #005ea2 0%, #4ca4ff 50%, #fed17e 100%);
+      border-radius: var(--radius-xl);
+      padding: 2rem 1.5rem;
+      color: white;
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .result-viral-card::before {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .viral-headline {
+      font-size: clamp(1.6rem, 5vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.3rem;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .viral-sub {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      margin-bottom: 1rem;
+    }
+    .viral-score-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 0.3rem;
+      margin-bottom: 0.5rem;
+    }
+    .viral-score {
+      font-size: clamp(2.5rem, 8vw, 4rem);
+      font-weight: 800;
+      line-height: 1;
+      text-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    }
+    .viral-score-label {
+      font-size: 1.1rem;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+    .viral-rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255,255,255,0.25);
+      backdrop-filter: blur(8px);
+      border-radius: var(--radius-full);
+      padding: 0.35rem 1rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+    }
+    .viral-compare {
+      font-size: 0.82rem;
+      opacity: 0.85;
+      margin-bottom: 1.2rem;
+      padding: 0.5rem 0.75rem;
+      background: rgba(0,0,0,0.15);
+      border-radius: var(--radius-sm);
+    }
+    .viral-share-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.7;
+      margin-bottom: 0.6rem;
+    }
+    .viral-share-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .viral-share-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.6rem;
+      background: rgba(255,255,255,0.95);
+      color: var(--on-surface);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: var(--font);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      text-decoration: none;
+    }
+    .viral-share-btn:hover { transform: scale(1.04); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+    .viral-share-btn:active { transform: scale(0.97); }
+    .viral-share-btn.telegram { background: #0088cc; color: white; }
+    .viral-share-btn.whatsapp { background: #25d366; color: white; }
+    .viral-share-btn.facebook { background: #1877f2; color: white; }
+    .viral-share-btn.copy-link { background: rgba(255,255,255,0.95); color: var(--on-surface); }
+    .viral-screenshot-wrap { text-align: center; margin-top: 0.75rem; }
+    .viral-screenshot-btn {
+      background: rgba(255,255,255,0.15);
+      border: 1.5px solid rgba(255,255,255,0.4);
+      color: white;
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 1rem;
+      font-family: var(--font);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .viral-screenshot-btn:hover { background: rgba(255,255,255,0.25); }
+    .result-modal-viral-divider {
+      border: none;
+      border-top: 1.5px dashed rgba(0,94,162,0.2);
+      margin: 1.5rem 0;
+    }
+
+    /* ═══════════════════════════════════════
+       UTILITY
+    ═══════════════════════════════════════ */
+    .hidden { display: none !important; }
+
+    .timer-warning { animation: pulse 0.6s ease-in-out infinite; color: var(--tertiary); }
+
+    /* Spinner */
+    .spinner {
+      display: inline-block;
+      width: 20px; height: 20px;
+      border: 3px solid var(--surface-container-highest);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 1 — LOGIN
+════════════════════════════════════════ -->
+<div id="screen-login" class="screen active">
+  <!-- Floating tropical decorations -->
+  <span class="deco">🌴</span>
+  <span class="deco">🌺</span>
+  <span class="deco">🏖️</span>
+  <span class="deco">🪸</span>
+  <span class="deco">⭐</span>
+  <span class="deco">🎆</span>
+
+  <div class="login-card">
+    <div class="badge-holiday">🎉 30/4 – 1/5</div>
+    <h1 class="login-title">Lật Thẻ Bài</h1>
+    <p class="login-subtitle">Ghép đúng 32 cặp thẻ trong thời gian giới hạn để ghi danh bảng xếp hạng!</p>
+
+    <div class="input-group">
+      <label class="input-label" for="phone-input">Số điện thoại của bạn</label>
+      <div class="input-wrapper">
+        <span class="input-icon">📱</span>
+        <input
+          type="tel"
+          id="phone-input"
+          class="phone-input"
+          placeholder="0901234567"
+          maxlength="14"
+          autocomplete="tel"
+          inputmode="numeric"
+        />
+      </div>
+      <div class="input-error" id="phone-error"></div>
+    </div>
+
+    <button class="btn btn-primary" id="btn-start">
+      BẮT ĐẦU CHƠI
+    </button>
+    <button class="btn btn-secondary" id="btn-leaderboard-login">
+      📊 Bảng Xếp Hạng
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 2 — GAME
+════════════════════════════════════════ -->
+<div id="screen-game" class="screen">
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud-brand">30/4 – 1/5</div>
+    <div style="display:flex;gap:1.2rem;flex-wrap:wrap;">
+      <div class="hud-item">
+        <span class="hud-icon">⏱</span>
+        <span class="hud-val" id="hud-timer">5:00</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-icon">🎯</span>
+        <span class="hud-val" id="hud-score">0</span>
+        <span style="font-size:0.75em;color:var(--on-surface-variant);">điểm</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-icon">🔄</span>
+        <span class="hud-val" id="hud-moves">0</span>
+        <span style="font-size:0.75em;color:var(--on-surface-variant);">nước</span>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="time-bar" style="width:100%"></div>
+    </div>
+  </div>
+
+  <!-- Game Board -->
+  <div class="game-board-wrap">
+    <div class="game-board" id="game-board"></div>
+    <div class="game-controls">
+      <button class="btn btn-ghost" id="btn-restart-game">🔃 Chơi lại</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 3 — RESULT MODAL
+════════════════════════════════════════ -->
+<div id="screen-result" class="screen">
+  <div class="result-modal">
+    <span class="result-icon" id="result-icon">🏆</span>
+    <h2 class="result-title" id="result-title">Chiến Thắng!</h2>
+    <p class="result-subtitle" id="result-subtitle">Bạn đã hoàn thành xuất sắc!</p>
+
+    <div class="result-stats">
+      <div class="stat-box">
+        <span class="stat-value" id="stat-score">0</span>
+        <span class="stat-label">Điểm</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-value" id="stat-time">0</span>
+        <span class="stat-label">Giây</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-value" id="stat-moves">0</span>
+        <span class="stat-label">Nước đi</span>
+      </div>
+    </div>
+
+    <div id="result-actions">
+      <button class="btn btn-primary" id="btn-save-result">💾 LƯU KẾT QUẢ</button>
+      <button class="btn btn-ghost" id="btn-replay-result" style="margin-top:0.6rem;">🔃 Chơi lại</button>
+    </div>
+    <hr class="result-modal-viral-divider" />
+    <div class="viral-share-label">Chia sẻ kết quả</div>
+    <div class="viral-share-btns">
+      <button class="viral-share-btn telegram" id="share-tg" onclick="shareToTelegram()">📱 Telegram</button>
+      <button class="viral-share-btn whatsapp" id="share-wa" onclick="shareToWhatsApp()">💬 WhatsApp</button>
+      <button class="viral-share-btn facebook" id="share-fb" onclick="shareToFacebook()">📘 Facebook</button>
+      <button class="viral-share-btn copy-link" id="share-copy" onclick="shareToCopyLink()">🔗 Copy Link</button>
+    </div>
+    <div class="viral-screenshot-wrap">
+      <button class="viral-screenshot-btn" onclick="screenshotResult()">📸 Tải ảnh kết quả</button>
+    </div>
+    <div id="result-actions-lose" class="hidden">
+      <button class="btn btn-primary" id="btn-replay-lose">🔃 Chơi lại</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confetti Container -->
+<div id="confetti-container"></div>
+
+<!-- Viral Result Card (for screenshot/share) -->
+<div id="viral-card" style="
+  display:none;
+  position:fixed; top:50%; left:50%;
+  transform:translate(-50%,-50%) scale(0.5);
+  z-index:99999;
+  pointer-events:none;
+  width:360px;
+  background:linear-gradient(135deg,#005ea2 0%,#4ca4ff 50%,#fed17e 100%);
+  border-radius:24px;
+  padding:2rem 1.5rem;
+  color:white;
+  box-shadow:0 30px 80px rgba(0,0,0,0.4);
+">
+  <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;opacity:0.8;margin-bottom:0.4rem;">🎉 30/4 – 1/5</div>
+  <div id="viral-title" style="font-size:2rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.3rem;text-shadow:0 2px 8px rgba(0,0,0,0.2);">Chiến Thắng!</div>
+  <div id="viral-sub" style="font-size:0.85rem;opacity:0.9;margin-bottom:1rem;">Bạn đã hoàn thành xuất sắc!</div>
+  <div style="display:flex;align-items:baseline;gap:0.3rem;margin-bottom:0.5rem;">
+    <div id="viral-score" style="font-size:4rem;font-weight:800;line-height:1;text-shadow:0 4px 16px rgba(0,0,0,0.25);">9,500</div>
+    <div style="font-size:1rem;font-weight:600;opacity:0.85;">điểm</div>
+  </div>
+  <div id="viral-rank" style="display:inline-flex;align-items:center;gap:0.4rem;background:rgba(255,255,255,0.25);backdrop-filter:blur(8px);border-radius:999px;padding:0.35rem 1rem;font-size:0.82rem;font-weight:700;margin-bottom:1rem;">
+    🏆 Top 15%
+  </div>
+  <div id="viral-compare" style="font-size:0.82rem;opacity:0.85;margin-bottom:1.2rem;padding:0.5rem 0.75rem;background:rgba(0,0,0,0.15);border-radius:8px;">
+    Bạn làm tốt hơn 73% người chơi
+  </div>
+  <div style="font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;opacity:0.6;margin-bottom:0.5rem;">Chơi ngay tại</div>
+  <div id="viral-url" style="font-size:0.78rem;word-break:break-all;opacity:0.8;"></div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 4 — LEADERBOARD
+════════════════════════════════════════ -->
+<div id="screen-leaderboard" class="screen">
+  <div class="lb-card">
+    <div class="lb-header">
+      <h2 class="lb-title">🏆 Bảng Xếp Hạng</h2>
+      <div class="lb-tabs">
+        <button class="lb-tab active" data-period="day">Ngày</button>
+        <button class="lb-tab" data-period="week">Tuần</button>
+        <button class="lb-tab" data-period="all">Tất cả</button>
+      </div>
+    </div>
+    <div class="lb-list" id="lb-list">
+      <div class="lb-loading">
+        <span class="spinner"></span>&nbsp;Đang tải…
+      </div>
+    </div>
+    <div class="lb-footer">
+      <button class="btn btn-ghost" id="btn-back-login">← Quay lại</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════════════════════════
+   GAME STATE MACHINE  (game-development)
+══════════════════════════════════════════════════════════════ */
+const GameState = {
+  IDLE: 'IDLE', GAME_READY: 'GAME_READY', PLAYING: 'PLAYING',
+  FLIPPING: 'FLIPPING', MATCHED: 'MATCHED', NO_MATCH: 'NO_MATCH',
+  GAME_OVER: 'GAME_OVER'
+};
+let currentState = GameState.IDLE;
+
+function transition(newState, payload) {
+  currentState = newState;
+  switch (newState) {
+    case GameState.GAME_READY:  initGame(); break;
+    case GameState.PLAYING:    startTimer(); triggerEntranceAnimation(); break;
+    case GameState.FLIPPING:   lockInput(); break;
+    case GameState.MATCHED:    playMatchAnimation(payload); unlockInput(); break;
+    case GameState.NO_MATCH:   playShakeAnimation(payload); setTimeout(() => flipBack(payload), FLIP_DELAY); break;
+    case GameState.GAME_OVER:   stopTimer(); showResult(payload); break;
+  }
+}
+
+/* ── Constants ── */
+const EMOJIS = [
+  '🚩','🎆','⭐','🏖️','🌴','🌊','⛰️','🦀',
+  '🐚','🪼','🐠','🌺','🌿','🎇','🎉','🇻🇳',
+  '🪶','🪸','🗺️','📯','🔔','🥥','🌾','⚓',
+  '⛵','🛶','🌅','🧧','💮','🏮','🪭','🎴'
+];
+const TOTAL_PAIRS    = 32;
+const TOTAL_CARDS    = TOTAL_PAIRS * 2;  // 64
+const GAME_DURATION  = 300; // 5 minutes in seconds
+const FLIP_DELAY     = 800; // ms before flipping back non-match
+const API_SAVE        = '/api/save-player';
+const API_LEADERBOARD = '/api/leaderboard';
+
+/* ── State ── */
+const state = {
+  phone:        '',
+  fbData:       {},
+  flippedCards: [],   // indices of currently flipped (unmatched) cards
+  matchedPairs: 0,
+  moves:        0,
+  score:        0,
+  timerSeconds: GAME_DURATION,
+  timerInterval: null,
+  isLocked:     false,
+  gameActive:   false,
+  currentPeriod:'day',
+  resultData:   {},   // { score, time, moves, pairs }
+};
+
+/* ── DOM refs ── */
+const $ = id => document.getElementById(id);
+const screenLogin      = $('screen-login');
+const screenGame       = $('screen-game');
+const screenResult     = $('screen-result');
+const screenLeaderboard= $('screen-leaderboard');
+const gameBoard        = $('game-board');
+const phoneInput        = $('phone-input');
+const phoneError        = $('phone-error');
+const hudTimer          = $('hud-timer');
+const hudScore          = $('hud-score');
+const hudMoves          = $('hud-moves');
+const timeBar           = $('time-bar');
+const confettiContainer = $('confetti-container');
+const lbList            = $('lb-list');
+
+/* ── Utility ── */
+function maskPhone(phone) {
+  if (!phone || phone.length < 7) return phone;
+  return phone.slice(0,3) + '***' + phone.slice(-4);
+}
+
+function formatTime(secs) {
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return `${m}:${String(s).padStart(2,'0')}`;
+}
+
+function formatScore(n) {
+  return n.toLocaleString('vi-VN');
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function calcScore(moves, timeLeft) {
+  const perfectMoves = TOTAL_PAIRS;       // 32
+  const perfectTime  = GAME_DURATION;     // 300
+  const base = 10000;
+  const moveDeduction = Math.max(0, moves - perfectMoves) * 50;
+  const timeDeduction = (perfectTime - timeLeft) * 10;
+  return Math.max(0, Math.round(base - moveDeduction - timeDeduction));
+}
+
+/* ── Screen Navigation ── */
+function showScreen(name) {
+  [screenLogin, screenGame, screenResult, screenLeaderboard].forEach(s => s.classList.remove('active'));
+  if      (name === 'login')       screenLogin.classList.add('active');
+  else if (name === 'game')        screenGame.classList.add('active');
+  else if (name === 'result')      screenResult.classList.add('active');
+  else if (name === 'leaderboard') screenLeaderboard.classList.add('active');
+}
+
+/* ── Phone Validation ── */
+function validatePhone(raw) {
+  const digits = raw.replace(/\D/g, '');
+  // Accept 0xxx (10 digits) or +84xxx (11 digits)
+  if (/^0\d{9}$/.test(digits)) return digits;
+  if (/^\+84\d{9}$/.test(digits)) return '0' + digits.slice(3);
+  return null;
+}
+
+/* ── fbData from URL params ── */
+function collectFbData() {
+  const params = new URLSearchParams(window.location.search);
+  return {
+    fbclid:    params.get('fbclid')    || '',
+    fbpageid:  params.get('fbpageid')  || '',
+    fbid:      params.get('fbid')      || '',
+    name:      params.get('name')      || '',
+    fbadid:    params.get('fbadid')    || '',
+  };
+}
+
+/* ── Build Card Array (pairs of emojis) ── */
+function buildDeck() {
+  const pairs = [...EMOJIS, ...EMOJIS]; // 64 items
+  return shuffle(pairs);
+}
+
+/* ── Render Game Board ── */
+function renderBoard(deck) {
+  gameBoard.innerHTML = '';
+  deck.forEach((emoji, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.index = idx;
+    card.dataset.emoji = emoji;
+    card.innerHTML = `
+      <div class="card-inner">
+        <div class="card-face card-back">
+          <span class="card-back-emblem">🇻🇳</span>
+        </div>
+        <div class="card-face card-front">
+          ${emoji}
+        </div>
+      </div>`;
+    card.addEventListener('click', () => onCardClick(card, idx));
+    gameBoard.appendChild(card);
+  });
+}
+
+/* ── Card Click Handler ── */
+function onCardClick(card, idx) {
+  if (!state.gameActive) return;
+  if (state.isLocked)    return;
+  if (card.classList.contains('matched')) return;
+  if (card.classList.contains('flipped')) return;
+  if (state.flippedCards.length >= 2) return;
+
+  // Squash & stretch khi flip (2D Games principle)
+  anime({
+    targets: card.querySelector('.card-inner'),
+    scaleX: [1, 0.85, 1.08, 1],
+    scaleY: [1, 1.12, 0.92, 1],
+    duration: 220,
+    easing: 'easeOutQuad',
+    complete: () => {
+      card.classList.add('flipped');
+    }
+  });
+
+  state.flippedCards.push({ card, idx, emoji: card.dataset.emoji });
+
+  if (state.flippedCards.length === 2) {
+    state.moves++;
+    hudMoves.textContent = state.moves;
+    checkMatch();
+  }
+}
+
+/* ── Match Logic ── */
+function checkMatch() {
+  const [a, b] = state.flippedCards;
+  state.isLocked = true;
+  transition(GameState.FLIPPING);
+
+  if (a.emoji === b.emoji) {
+    // Match! — elastic bounce animation (animejs-animation)
+    setTimeout(() => {
+      a.card.classList.add('matched');
+      b.card.classList.add('matched');
+      a.card.classList.remove('flipped');
+      b.card.classList.remove('flipped');
+      state.matchedPairs++;
+      state.flippedCards = [];
+      state.isLocked    = false;
+      transition(GameState.MATCHED, { a, b });
+
+      // Score bump
+      state.score = calcScore(state.moves, state.timerSeconds);
+      hudScore.textContent = formatScore(state.score);
+
+      if (state.matchedPairs === TOTAL_PAIRS) {
+        transition(GameState.GAME_OVER, { won: true });
+      }
+    }, 350);
+  } else {
+    // No match — shake (animejs)
+    setTimeout(() => {
+      a.card.classList.add('no-match');
+      b.card.classList.add('no-match');
+      transition(GameState.NO_MATCH, { a, b });
+    }, 100);
+
+    setTimeout(() => {
+      a.card.classList.remove('flipped', 'no-match');
+      b.card.classList.remove('flipped', 'no-match');
+      state.flippedCards = [];
+      state.isLocked    = false;
+    }, FLIP_DELAY);
+  }
+}
+
+/* ── Anime.js Animation Helpers (animejs-animation + 2d-games) ── */
+function triggerEntranceAnimation() {
+  // Card entrance — stagger from center (anime.js timeline)
+  anime.timeline()
+    .add({
+      targets: '.card',
+      opacity: [0, 1],
+      scale: [0.3, 1],
+      rotateY: [90, 0],
+      delay: anime.stagger(25, {grid: [8, 8], from: 'center'}),
+      duration: 450,
+      easing: 'spring(1, 55, 10, 0)'
+    });
+}
+
+function playMatchAnimation({ a, b }) {
+  // Match — elastic bounce + glow (animejs)
+  anime({
+    targets: [a.card, b.card],
+    scale: [1, 1.18, 0.96, 1.06, 1],
+    boxShadow: [
+      '0 0 0px rgba(76,164,255,0)',
+      '0 0 24px rgba(76,164,255,0.7)',
+      '0 0 8px rgba(76,164,255,0.3)'
+    ],
+    duration: 650,
+    easing: 'easeOutElastic(1, .5)'
+  });
+
+  // Screen shake nhẹ (2d-games)
+  const board = document.querySelector('.game-board');
+  if (board) {
+    anime({
+      targets: board,
+      translateX: [-3, 3, -2, 2, -1, 1, 0],
+      translateY: [-2, 2, -1, 1, 0],
+      duration: 320,
+      easing: 'easeInOutSine'
+    });
+  }
+}
+
+function playShakeAnimation({ a, b }) {
+  // Wrong match — horizontal shake
+  anime({
+    targets: [a.card, b.card],
+    translateX: [-8, 8, -6, 6, -4, 4, 0],
+    duration: 380,
+    easing: 'easeInOutSine'
+  });
+}
+
+function flipBack({ a, b }) {
+  // Reset flip-back animation
+  anime({
+    targets: [a.card, b.card],
+    scaleX: [1, 0.95, 1],
+    scaleY: [1, 1.05, 1],
+    duration: 180,
+    easing: 'easeOutQuad'
+  });
+}
+
+function lockInput()   { state.isLocked = true; }
+function unlockInput() { state.isLocked = false; }
+
+function initGame() {
+  unlockInput();
+}
+
+/* ── Timer ── */
+function startTimer() {
+  clearInterval(state.timerInterval);
+  state.timerSeconds = GAME_DURATION;
+  updateTimerDisplay();
+
+  state.timerInterval = setInterval(() => {
+    state.timerSeconds--;
+    updateTimerDisplay();
+
+    const pct = (state.timerSeconds / GAME_DURATION) * 100;
+    timeBar.style.width = pct + '%';
+
+    if (state.timerSeconds <= 60) {
+      hudTimer.classList.add('timer-warning');
+    } else {
+      hudTimer.classList.remove('timer-warning');
+    }
+
+    if (state.timerSeconds <= 0) {
+      clearInterval(state.timerInterval);
+      endGame(false);
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  hudTimer.textContent = formatTime(state.timerSeconds);
+}
+
+function stopTimer() {
+  clearInterval(state.timerInterval);
+}
+
+/* ── Start Game ── */
+function startGame() {
+  state.flippedCards = [];
+  state.matchedPairs = 0;
+  state.moves        = 0;
+  state.score        = 0;
+  state.isLocked     = false;
+  state.gameActive   = true;
+
+  hudMoves.textContent = '0';
+  hudScore.textContent = '0';
+  hudTimer.classList.remove('timer-warning');
+  timeBar.style.width = '100%';
+
+  const deck = buildDeck();
+  renderBoard(deck);
+  showScreen('game');
+  transition(GameState.GAME_READY);
+  transition(GameState.PLAYING);
+}
+
+/* ── End Game ── */
+function endGame(won) {
+  state.gameActive = false;
+
+  const timeUsed    = GAME_DURATION - state.timerSeconds;
+  const finalScore  = calcScore(state.moves, state.timerSeconds);
+
+  state.resultData = {
+    score:  finalScore,
+    time:   timeUsed,
+    moves:  state.moves,
+    pairs:  state.matchedPairs,
+    won,
+  };
+
+  transition(GameState.GAME_OVER, { won });
+}
+
+/* ── Result Modal ── */
+function showResultModal({ won }) {
+  const { score, time, moves, pairs } = state.resultData;
+  const icon    = $('result-icon');
+  const title   = $('result-title');
+  const subtitle= $('result-subtitle');
+  const actions = $('result-actions');
+  const actionsLose = $('result-actions-lose');
+
+  if (won) {
+    icon.textContent    = '🏆';
+    title.textContent   = 'Chiến Thắng!';
+    title.className     = 'result-title win';
+    subtitle.textContent= 'Bạn đã hoàn thành xuất sắc dịp 30/4 – 1/5!';
+    actions.classList.remove('hidden');
+    actionsLose.classList.add('hidden');
+    launchConfetti();
+    // Viral card update
+    buildViralCard(score, time, moves);
+  } else {
+    icon.textContent    = '⏰';
+    title.textContent   = 'Hết Giờ!';
+    title.className     = 'result-title lose';
+    subtitle.textContent= `Bạn đã ghép được ${pairs} / ${TOTAL_PAIRS} cặp. Thử lại nhé!`;
+    actions.classList.add('hidden');
+    actionsLose.classList.remove('hidden');
+  }
+
+  $('stat-score').textContent = formatScore(score);
+  $('stat-time').textContent  = time + 's';
+  $('stat-moves').textContent = moves;
+
+  showScreen('result');
+}
+
+/* ── Viral Result Card (viral-generator-builder) ── */
+function buildViralCard(score, time, moves) {
+  const pct = getPercentile(score);
+  const rank = pct > 0 ? `Top ${100 - pct}%` : '🥇 Giỏi nhất!';
+  const compare = pct > 0 ? `Bạn làm tốt hơn ${pct}% người chơi` : 'Bạn đang dẫn đầu!';
+  const headline = pct > 85 ? 'Siêu Pro!' : pct > 60 ? 'Master Matcher!' : pct > 30 ? 'Chơi Tốt Lắm!' : 'Người Chiến Thắng!';
+
+  $('viral-title').textContent = headline;
+  $('viral-score').textContent = formatScore(score);
+  $('viral-sub').textContent = `${time}s • ${moves} nước đi`;
+  const viralRank = $('viral-rank');
+  if (viralRank) viralRank.innerHTML = `🏆 ${rank}`;
+  const viralCompare = $('viral-compare');
+  if (viralCompare) viralCompare.textContent = compare;
+  const viralUrl = $('viral-url');
+  if (viralUrl) viralUrl.textContent = window.location.origin;
+}
+
+function getPercentile(score) {
+  // Rough percentile based on typical distribution
+  if (score >= 9000) return 95;
+  if (score >= 8000) return 85;
+  if (score >= 7000) return 70;
+  if (score >= 6000) return 55;
+  if (score >= 5000) return 40;
+  if (score >= 3000) return 20;
+  return 5;
+}
+
+function shareToTelegram() {
+  const score = state.resultData.score;
+  const url = window.location.origin;
+  const text = encodeURIComponent(`Tôi đạt ${formatScore(score)} điểm trong game Lật Thẻ Bài 30/4 – 1/5! 🚩🎆 Thử sức nhé!`);
+  window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${text}`, '_blank');
+}
+
+function shareToWhatsApp() {
+  const score = state.resultData.score;
+  const url = window.location.origin;
+  const text = encodeURIComponent(`Tôi đạt ${formatScore(score)} điểm trong game Lật Thẻ Bài 30/4 – 1/5! 🚩 Thử sức nhé! ${url}`);
+  window.open(`https://wa.me/?text=${text}`, '_blank');
+}
+
+function shareToFacebook() {
+  const url = encodeURIComponent(window.location.origin);
+  window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
+}
+
+async function shareToCopyLink() {
+  const url = `${window.location.origin}?result=1&score=${state.resultData.score}`;
+  try {
+    await navigator.clipboard.writeText(url);
+    showToast('Đã copy link!');
+  } catch {
+    prompt('Copy link:', url);
+  }
+}
+
+async function screenshotResult() {
+  const viralCard = document.getElementById('viral-card');
+  if (!viralCard) return;
+  viralCard.style.display = 'block';
+  viralCard.style.pointerEvents = 'none';
+  viralCard.style.opacity = '1';
+  try {
+    const canvas = await html2canvas(viralCard, {
+      backgroundColor: null,
+      scale: 2,
+      useCORS: true,
+      logging: false
+    });
+    const link = document.createElement('a');
+    link.download = 'ket-qua-lat-the-bai-304.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('Đã tải ảnh kết quả!');
+  } catch (err) {
+    console.warn('Screenshot error:', err);
+  }
+  viralCard.style.display = 'none';
+}
+
+function showToast(msg) {
+  const existing = document.getElementById('toast-msg');
+  if (existing) existing.remove();
+  const el = document.createElement('div');
+  el.id = 'toast-msg';
+  el.textContent = msg;
+  el.style.cssText = 'position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:#1b2e51;color:white;padding:0.6rem 1.5rem;border-radius:999px;font-size:0.85rem;font-weight:600;z-index:99999;animation:fadeIn 0.3s ease';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+
+/* ── Confetti ── */
+function launchConfetti() {
+  confettiContainer.innerHTML = '';
+  const colors = ['#005ea2','#4ca4ff','#fed17e','#a03a0f','#e05c20','#c9920a','#1b2e51'];
+  const shapes = ['■','●','▲','◆'];
+
+  for (let i = 0; i < 80; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    const color  = colors[Math.floor(Math.random() * colors.length)];
+    const shape  = shapes[Math.floor(Math.random() * shapes.length)];
+    const size   = 6 + Math.random() * 12;
+    const left   = Math.random() * 100;
+    const delay  = Math.random() * 1.5;
+    const dur    = 2 + Math.random() * 2;
+    const rot    = Math.random() * 360;
+
+    el.style.cssText = `
+      left: ${left}%;
+      width: ${size}px;
+      height: ${size}px;
+      background: ${color};
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+      animation-delay: ${delay}s;
+      animation-duration: ${dur}s;
+      transform: rotate(${rot}deg);
+      font-size: ${size * 0.8}px;
+      line-height: ${size}px;
+      text-align: center;
+      color: transparent;
+    `;
+    el.textContent = shape;
+    confettiContainer.appendChild(el);
+  }
+
+  // Clean up after animation
+  setTimeout(() => { confettiContainer.innerHTML = ''; }, 5000);
+}
+
+/* ── API Calls ── */
+async function savePlayerResult() {
+  const payload = {
+    phone:   state.phone,
+    score:   state.resultData.score,
+    time:    state.resultData.time,
+    moves:   state.resultData.moves,
+    pairs:   state.resultData.pairs,
+    won:     state.resultData.won,
+    period:  'day',
+    ...state.fbData,
+  };
+
+  try {
+    const res = await fetch(API_SAVE, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error('Save failed');
+    // Show saved confirmation
+    const btn = $('btn-save-result');
+    btn.textContent = '✅ Đã lưu!';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = '💾 LƯU KẾT QUẢ';
+      btn.disabled = false;
+    }, 2500);
+  } catch (err) {
+    console.warn('Save result error:', err);
+    const btn = $('btn-save-result');
+    btn.textContent = '⚠ Thử lại';
+    setTimeout(() => { btn.textContent = '💾 LƯU KẾT QUẢ'; }, 2000);
+  }
+}
+
+async function fetchLeaderboard(period = 'day') {
+  state.currentPeriod = period;
+  lbList.innerHTML = `<div class="lb-loading"><span class="spinner"></span>&nbsp;Đang tải…</div>`;
+
+  try {
+    const url = `${API_LEADERBOARD}?period=${period}&phone=${encodeURIComponent(state.phone)}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('Leaderboard fetch failed');
+    const json = await res.json();
+    renderLeaderboard(json.data || [], period);
+  } catch (err) {
+    console.warn('Leaderboard error:', err);
+    lbList.innerHTML = `<div class="lb-empty">Không thể tải bảng xếp hạng.<br>Vui lòng thử lại sau.</div>`;
+  }
+}
+
+function renderLeaderboard(rows, period) {
+  if (!rows.length) {
+    lbList.innerHTML = `<div class="lb-empty">Chưa có dữ liệu cho bảng này.<br>Hãy là người đầu tiên!</div>`;
+    return;
+  }
+
+  lbList.innerHTML = rows.map((row, i) => {
+    const rank     = row.rank || i + 1;
+    const rankClass = rank === 1 ? 'gold' : rank === 2 ? 'silver' : rank === 3 ? 'bronze' : '';
+    const medal    = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : '';
+    const isCurrent= row.phone === state.phone;
+
+    return `
+      <div class="lb-row${isCurrent ? ' current-player' : ''}">
+        <span class="lb-rank ${rankClass}">${medal || rank}</span>
+        <span class="lb-phone">${maskPhone(row.phone)}</span>
+        <span class="lb-score">${formatScore(row.score)}</span>
+      </div>`;
+  }).join('');
+}
+
+/* ── Event Listeners ── */
+
+// Login screen
+$('btn-start').addEventListener('click', () => {
+  const raw   = phoneInput.value.trim();
+  const digits = validatePhone(raw);
+
+  if (!digits) {
+    phoneError.textContent = 'Vui lòng nhập số điện thoại hợp lệ (0xxx / +84xxx).';
+    phoneInput.focus();
+    return;
+  }
+  phoneError.textContent = '';
+  state.phone = digits;
+  startGame();
+});
+
+phoneInput.addEventListener('input', () => {
+  phoneError.textContent = '';
+  phoneInput.value = phoneInput.value.replace(/[^0-9+\s]/g, '').slice(0, 14);
+});
+
+phoneInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') $('btn-start').click();
+});
+
+$('btn-leaderboard-login').addEventListener('click', () => {
+  showScreen('leaderboard');
+  fetchLeaderboard('day');
+});
+
+$('btn-back-login').addEventListener('click', () => showScreen('login'));
+
+$('btn-restart-game').addEventListener('click', () => startGame());
+
+$('btn-save-result').addEventListener('click', savePlayerResult);
+$('btn-replay-result').addEventListener('click', () => startGame());
+$('btn-replay-lose').addEventListener('click', () => startGame());
+
+// Leaderboard tabs
+document.querySelectorAll('.lb-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.lb-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    fetchLeaderboard(tab.dataset.period);
+  });
+});
+
+/* ── Init ── */
+(function init() {
+  // Collect fbData from URL params into sessionStorage
+  const fb = collectFbData();
+  if (fb.fbclid || fb.fbpageid || fb.fbid) {
+    sessionStorage.setItem('fbData', JSON.stringify(fb));
+  }
+  const stored = sessionStorage.getItem('fbData');
+  if (stored) {
+    try { state.fbData = JSON.parse(stored); } catch {}
+  }
+  // If no fbData yet, keep empty object (will be saved on game end)
+})();
+</script>
+</body>
+</html>
